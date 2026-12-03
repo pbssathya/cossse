@@ -8,7 +8,7 @@ Only retrieval is blocked/substituted; parsing and Memory are real.
 from datetime import datetime, timezone
 from unittest.mock import patch
 
-import fitz
+import pymupdf
 import pytest
 
 from collector.collect import collect, ingest_document
@@ -23,7 +23,7 @@ RETRIEVE = "collector.domains.games.chance.lottery.kerala.connector.Connector.re
 
 
 def acquired_document():
-    with fitz.open() as pdf:
+    with pymupdf.open() as pdf:
         page = pdf.new_page()
         page.insert_text((72, 72),
             "AKSHAYA LOTTERY NO. AK-001 DRAW\n"
