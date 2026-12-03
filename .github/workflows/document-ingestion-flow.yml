@@ -1,0 +1,27 @@
+name: Document Ingestion Flow
+
+on:
+  pull_request:
+    paths:
+      - 'cossse/**'
+      - 'tests/**'
+      - 'examples/verify_document_ingestion_flow.py'
+      - 'pyproject.toml'
+      - '.github/workflows/document-ingestion-flow.yml'
+  workflow_dispatch:
+
+jobs:
+  native-ingestion-flow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install COSsse and test tools
+        run: python -m pip install -e '.[dev]'
+      - name: Install accepted Collector revision
+        run: python -m pip install 'collector @ git+https://github.com/pbssathya/collector.git@ece9cf7a806e6b11648184eb7433dc76b739fc1b'
+      - name: Run regression and native ingestion acceptance
+        run: python -m pytest -q tests examples/verify_document_ingestion_flow.py

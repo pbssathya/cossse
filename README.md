@@ -31,6 +31,35 @@ Collector remains unchanged and unaware of Flow. Memory remains unaware of Flow,
 - returns the Collector report to Flow as experience meaning;
 - detaches after the action completes.
 
+### Previously acquired document boundary
+
+`DocumentIngestionAdapter(ingest_document)` is an independent, opt-in
+boundary for Collector's native ingestion capability. Existing
+`CollectorAdapter(collect)` consumers remain unchanged.
+
+The boundary recognizes an opaque Meaning body containing:
+
+```python
+{
+    "need": "ingest_document",
+    "domain_path": domain_path,
+    "document": native_document,
+    "source": None,  # optional domain source identifier
+    "store": False,  # optional; defaults to True
+    "requester": requester,  # optional provenance
+}
+```
+
+The caller supplies a native Collector Document (including raw material and
+acquisition provenance). The boundary does not construct, retrieve, parse,
+or modify it. Missing source stays None; original document source identity
+and acquisition provenance stay in the native report. Processing has its
+own run identity. Feedback uses the existing capability-attempt envelope
+with capability `ingest_document`, untouched outcome report, and causal
+Meaning link. The existing Memory boundary can preserve that report,
+including binary data and provenance. The native input object itself is
+not a new Memory codec type.
+
 ### Memory
 
 - preserves opaque supported values faithfully across time;
@@ -90,6 +119,19 @@ The GitHub Actions live workflows additionally install the stable Collector v1.0
 `2923a0d24ded7c4e3fff30d9045e0fcd2612d2a4`
 
 and exercise real Collector/Flow and Collector/Flow/Memory encounters against the Kerala Lottery source.
+
+The deterministic document-ingestion integration uses the accepted
+Collector revision `ece9cf7a806e6b11648184eb7433dc76b739fc1b`.
+It exercises native PDF parsing with a synthetic fixture, blocks retrieval
+during ingestion, checks both source identities, and verifies Memory
+discovery and recall. It also exercises the source-based collection path
+with retrieval substituted by the fixture. This check does not depend on
+government portal availability.
+
+```bash
+python -m pip install 'collector @ git+https://github.com/pbssathya/collector.git@ece9cf7a806e6b11648184eb7433dc76b739fc1b'
+python -m pytest -q tests examples/verify_document_ingestion_flow.py
+```
 
 ## Status
 
